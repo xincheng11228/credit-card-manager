@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.creditcardmanager.research</string>
+
+  <!-- 改成 `which node` 的绝对路径 -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>__PROJECT_DIR__/scripts/research-offers.mjs</string>
+    <string>--scheduled</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__PROJECT_DIR__</string>
+
+  <!-- 每天 09:05 检查一次；脚本内部会判断距上次成功更新是否满 5 天 -->
+  <!-- 不用 StartInterval：Mac 休眠时计时器会停走/跳过，可能多天不触发 -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>9</integer>
+    <key>Minute</key>
+    <integer>5</integer>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>__PROJECT_DIR__/data/research.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>__PROJECT_DIR__/data/research.log</string>
+</dict>
+</plist>
