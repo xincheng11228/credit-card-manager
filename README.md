@@ -44,6 +44,20 @@ npm run dev
 - 上传的卡片图片保存在 `public/uploads/cards/`（已加入 gitignore，备份时一并复制）
 - 只记录银行、卡种、尾号后 4 位等必要信息，**请勿录入完整卡号、CVV 或密码**
 
+## 数据备份
+
+用户数据与源码完全分离：`data/`、`public/uploads/`、`.env.local` 都在 `.gitignore` 中，不会进入 git。
+
+- 手动备份：`npm run backup`
+  - 输出到 `~/Documents/信用卡管理APP备份/backup-YYYYMMDD-HHmmss/`
+  - 包含 `credit-cards.db`（SQLite 一致性快照）、`uploads/cards/`（卡面图片）、`.env.local`、`manifest.json`
+  - 自动保留最近 30 份
+- 自动备份：
+  - 双击桌面 App 启动服务前会先备份一次
+  - 每天 12:30 由 LaunchAgent（示例 `scripts/launchd-backup.plist.example`）备份一次
+- 备份包含个人数据与密钥，目录权限 700 / 文件权限 600；请勿上传到公开仓库或公开网盘
+- 恢复：把 `credit-cards.db` 放回项目 `data/`，`uploads/cards/` 放回 `public/uploads/cards/`，`.env.local` 放回项目根目录，然后重启 App
+
 ## 技术栈
 
 - Next.js 16 + React 19 + TypeScript

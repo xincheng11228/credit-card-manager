@@ -9,7 +9,8 @@
     "lint": "eslint",
     "research:offers": "node scripts/research-offers.mjs",
     "reminders:send": "node scripts/send-reminders.mjs",
-    "reminders:test": "node scripts/send-reminders.mjs --test"
+    "reminders:test": "node scripts/send-reminders.mjs --test",
+    "backup": "node scripts/backup-data.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
