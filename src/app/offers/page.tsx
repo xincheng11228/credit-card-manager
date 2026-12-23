@@ -26,7 +26,7 @@ export default function OffersPage() {
             每 5 天自动搜索你持有银行的最新优惠与权益，确认后保留。
           </p>
         </div>
-        <ResearchStatus initial={state} />
+        <ResearchStatus initial={state} showRunButton />
       </div>
 
       <section className="panel">

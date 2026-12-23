@@ -40,6 +40,12 @@ export function Nav() {
             我的卡片
           </Link>
           <Link
+            href="/import"
+            className="rounded-lg px-3 py-2 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
+          >
+            导入账单
+          </Link>
+          <Link
             href="/offers"
             className="rounded-lg px-3 py-2 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900"
           >

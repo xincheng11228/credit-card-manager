@@ -91,6 +91,14 @@ function formatMoney(value) {
   }).format(Number(value) || 0);
 }
 
+function log(message) {
+  console.log(`[${localDateTime()}] ${message}`);
+}
+
+function logError(message) {
+  console.error(`[${localDateTime()}] ${message}`);
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -315,7 +323,7 @@ async function runTest() {
 
 async function runReminders() {
   if (!settings?.enabled) {
-    console.log("还款提醒未启用，跳过");
+    log("还款提醒未启用，跳过");
     return;
   }
 
@@ -352,10 +360,15 @@ async function runReminders() {
   let failures = 0;
 
   for (const card of cards) {
-    if (!Number.isFinite(card.used) || card.used <= 0) continue;
-
     const due = nextDue(card.dueDay);
     if (!due || !days.includes(due.daysLeft)) continue;
+
+    if (!Number.isFinite(card.used) || card.used <= 0) {
+      log(
+        `跳过：${card.bank} ${card.name} 距还款日 ${due.daysLeft} 天，但已用额度为 0`,
+      );
+      continue;
+    }
 
     const message = buildMessage(card, due);
 
@@ -364,12 +377,12 @@ async function runReminders() {
         await sendEmail(transport, message.title, message.text, message.html);
         insertReminderLog(card.id, due.iso, due.daysLeft, "email");
         sent += 1;
-        console.log(
+        log(
           `已发送邮件：${card.bank} ${card.name}（${due.daysLeft} 天后到期）`,
         );
       } catch (error) {
         failures += 1;
-        console.error(
+        logError(
           `邮件发送失败：${card.bank} ${card.name}：${error.message}`,
         );
       }
@@ -386,19 +399,21 @@ async function runReminders() {
         );
         insertReminderLog(card.id, due.iso, due.daysLeft, "bark");
         sent += 1;
-        console.log(
+        log(
           `已发送 Bark：${card.bank} ${card.name}（${due.daysLeft} 天后到期）`,
         );
       } catch (error) {
         failures += 1;
-        console.error(
+        logError(
           `Bark 推送失败：${card.bank} ${card.name}：${error.message}`,
         );
       }
     }
   }
 
-  console.log(`提醒检查完成：发送 ${sent} 条，失败 ${failures} 条`);
+  log(
+    `提醒检查完成：检查 ${cards.length} 张在用卡片，发送 ${sent} 条，失败 ${failures} 条`,
+  );
   if (failures > 0) process.exitCode = 1;
 }
 

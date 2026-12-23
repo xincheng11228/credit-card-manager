@@ -1,9 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ResearchStatus } from "@/components/research-status";
-import { TransactionForm } from "@/components/transaction-form";
 import { Badge, ProgressBar, utilizationTone } from "@/components/ui";
-import { WaiverProgress } from "@/components/waiver-progress";
 import {
   getCardSummaries,
   getMonthlyStats,
@@ -45,10 +43,6 @@ export default async function DashboardPage({
   const dueCards = activeCards
     .filter((card) => card.due !== null)
     .sort((a, b) => (a.due?.daysLeft ?? 0) - (b.due?.daysLeft ?? 0));
-
-  const waiverCards = activeCards.filter(
-    (card) => card.waiverType !== "none",
-  );
 
   return (
     <div className="space-y-6">
@@ -140,7 +134,7 @@ export default async function DashboardPage({
         <div className="panel-header">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="panel-title">优惠雷达</h2>
-            <ResearchStatus initial={research} />
+            <ResearchStatus initial={research} showRunButton />
           </div>
           <Link
             href="/offers"
@@ -178,119 +172,118 @@ export default async function DashboardPage({
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="panel lg:col-span-2">
-          <div className="panel-header">
-            <h2 className="panel-title">还款日倒计时</h2>
-            <Link
-              href="/cards"
-              className="text-sm text-zinc-500 transition hover:text-zinc-900"
+      <section className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-white p-5 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+        <div className="flex items-start gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+              aria-hidden="true"
             >
-              管理卡片
-            </Link>
-          </div>
-          {dueCards.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-zinc-500 sm:px-6">
-              {activeCards.length === 0
-                ? "添加卡片后，这里会显示每张卡的还款日倒计时。"
-                : "还没有卡片设置还款日。编辑卡片时填写「还款日」即可。"}
+              <path d="M12 16V4" />
+              <path d="m8 8 4-4 4 4" />
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </span>
+          <div>
+            <h2 className="text-base font-semibold text-zinc-900">投递账单</h2>
+            <p className="mt-1 text-sm leading-6 text-zinc-600">
+              已从支付宝或微信导出 CSV 账单？投递到这里，自动按付款方式里的信用卡尾号归类到对应卡片。
             </p>
-          ) : (
-            <div className="divide-y divide-zinc-100">
-              {dueCards.map((card) => (
-                <DueRow key={card.id} card={card} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="panel">
-          <div className="panel-header">
-            <h2 className="panel-title">快速记一笔</h2>
           </div>
-          <div className="panel-body">
-            {activeCards.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-zinc-300 px-4 py-8 text-center text-sm text-zinc-500">
-                先添加一张卡片，
-                <Link
-                  href="/cards/new"
-                  className="font-medium text-zinc-900 underline underline-offset-2"
+        </div>
+        <Link
+          href="/import"
+          className="btn-primary mt-4 w-full shrink-0 sm:mt-0 sm:w-auto"
+        >
+          投递账单
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+        </Link>
+      </section>
+
+      <section className="panel">
+        <div className="panel-header">
+          <h2 className="panel-title">还款日倒计时</h2>
+          <Link
+            href="/cards"
+            className="text-sm text-zinc-500 transition hover:text-zinc-900"
+          >
+            管理卡片
+          </Link>
+        </div>
+        {dueCards.length === 0 ? (
+          <p className="px-5 py-10 text-center text-sm text-zinc-500 sm:px-6">
+            {activeCards.length === 0
+              ? "添加卡片后，这里会显示每张卡的还款日倒计时。"
+              : "还没有卡片设置还款日。编辑卡片时填写「还款日」即可。"}
+          </p>
+        ) : (
+          <div className="divide-y divide-zinc-100">
+            {dueCards.map((card) => (
+              <DueRow key={card.id} card={card} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="panel">
+        <div className="panel-header">
+          <h2 className="panel-title">最近记录</h2>
+        </div>
+        {recent.length === 0 ? (
+          <p className="px-5 py-10 text-center text-sm text-zinc-500 sm:px-6">
+            还没有消费或还款记录。
+          </p>
+        ) : (
+          <div className="divide-y divide-zinc-100">
+            {recent.map((tx) => (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between gap-3 px-5 py-3 sm:px-6"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-zinc-700">
+                    {tx.type === "expense" ? "消费" : "还款"} ·{" "}
+                    {tx.cardName}
+                    {tx.last4 ? `（${tx.last4}）` : ""}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-zinc-400">
+                    {formatCN(tx.occurredOn)}
+                    {tx.note ? ` · ${tx.note}` : ""}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 text-sm font-medium tabular-nums ${
+                    tx.type === "expense"
+                      ? "text-zinc-900"
+                      : "text-emerald-600"
+                  }`}
                 >
-                  去添加
-                </Link>
+                  {tx.type === "expense" ? "-" : "+"}
+                  {yuan(tx.amount)}
+                </span>
               </div>
-            ) : (
-              <TransactionForm cards={activeCards} redirectTo="/" />
-            )}
+            ))}
           </div>
-        </section>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="panel lg:col-span-2">
-          <div className="panel-header">
-            <h2 className="panel-title">免年费进度</h2>
-            <span className="text-xs text-zinc-500">
-              按每张卡的年费周期统计消费
-            </span>
-          </div>
-          {waiverCards.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-zinc-500 sm:px-6">
-              暂无需要统计免年费进度的卡片。
-            </p>
-          ) : (
-            <div className="divide-y divide-zinc-100">
-              {waiverCards.map((card) => (
-                <div key={card.id} className="px-5 py-5 sm:px-6">
-                  <WaiverProgress card={card} />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="panel">
-          <div className="panel-header">
-            <h2 className="panel-title">最近记录</h2>
-          </div>
-          {recent.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-zinc-500">
-              还没有消费或还款记录。
-            </p>
-          ) : (
-            <div className="divide-y divide-zinc-100">
-              {recent.map((tx) => (
-                <div
-                  key={tx.id}
-                  className="flex items-center justify-between gap-3 px-5 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm text-zinc-700">
-                      {tx.type === "expense" ? "消费" : "还款"} ·{" "}
-                      {tx.cardName}
-                      {tx.last4 ? `（${tx.last4}）` : ""}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-zinc-400">
-                      {formatCN(tx.occurredOn)}
-                      {tx.note ? ` · ${tx.note}` : ""}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 text-sm font-medium tabular-nums ${
-                      tx.type === "expense"
-                        ? "text-zinc-900"
-                        : "text-emerald-600"
-                    }`}
-                  >
-                    {tx.type === "expense" ? "-" : "+"}
-                    {yuan(tx.amount)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+        )}
+      </section>
     </div>
   );
 }

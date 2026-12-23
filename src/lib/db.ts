@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS transactions (
   amount REAL NOT NULL,
   occurred_on TEXT NOT NULL,
   note TEXT,
+  import_source TEXT,
+  import_key TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
@@ -122,6 +124,30 @@ function ensureCardImageColumn(db: DatabaseSync) {
   }
 }
 
+function ensureTransactionImportColumns(db: DatabaseSync) {
+  const columns = db
+    .prepare("PRAGMA table_info(transactions)")
+    .all() as unknown as { name: string }[];
+  const names = new Set(columns.map((column) => column.name));
+  if (!names.has("import_source")) {
+    db.exec("ALTER TABLE transactions ADD COLUMN import_source TEXT");
+  }
+  if (!names.has("import_key")) {
+    db.exec("ALTER TABLE transactions ADD COLUMN import_key TEXT");
+  }
+  db.exec(
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_import_key
+       ON transactions (import_key)
+     WHERE import_key IS NOT NULL`,
+  );
+}
+
+function ensureSchema(db: DatabaseSync) {
+  db.exec(SCHEMA);
+  ensureCardImageColumn(db);
+  ensureTransactionImportColumns(db);
+}
+
 // Reset on module reload (dev HMR) so schema changes are applied to the
 // existing connection; in production the module is evaluated once.
 let schemaEnsured = false;
@@ -129,8 +155,7 @@ let schemaEnsured = false;
 export function getDb(): DatabaseSync {
   if (globalForDb.__creditCardDb) {
     if (!schemaEnsured) {
-      globalForDb.__creditCardDb.exec(SCHEMA);
-      ensureCardImageColumn(globalForDb.__creditCardDb);
+      ensureSchema(globalForDb.__creditCardDb);
       schemaEnsured = true;
     }
     return globalForDb.__creditCardDb;
@@ -142,8 +167,7 @@ export function getDb(): DatabaseSync {
   const db = new DatabaseSync(path.join(dataDir, "credit-cards.db"));
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
-  db.exec(SCHEMA);
-  ensureCardImageColumn(db);
+  ensureSchema(db);
 
   schemaEnsured = true;
   globalForDb.__creditCardDb = db;

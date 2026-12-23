@@ -156,6 +156,12 @@ export type ResearchState = {
   acceptedCount: number;
 };
 
+export type StartResearchResult = {
+  ok: boolean;
+  error?: string;
+  state: ResearchState;
+};
+
 export type AppSettings = {
   smtpHost: string;
   smtpPort: number;
@@ -186,3 +192,45 @@ export type CardArtCandidate = {
   width: number | null;
   height: number | null;
 };
+
+export type BillSource = "alipay" | "wechat";
+
+export type ImportCardOption = {
+  id: number;
+  bank: string;
+  name: string;
+  last4: string | null;
+  isActive: number;
+};
+
+export type BillPreviewRow = {
+  key: string;
+  occurredOn: string;
+  paidAt: string;
+  amount: number;
+  merchant: string;
+  item: string;
+  paymentMethod: string;
+  note: string;
+  importKey: string;
+  alreadyImported: boolean;
+  suggestedCardId: number | null;
+  matchLabel: string | null;
+};
+
+export type BillParseResult = {
+  batchId: string;
+  source: BillSource;
+  fileName: string;
+  totalRecords: number;
+  ignoredCount: number;
+  duplicateCount: number;
+  rows: BillPreviewRow[];
+};
+
+export type BillParseState = {
+  error?: string;
+  result?: BillParseResult;
+} | null;
+
+export type BillImportState = { error?: string } | null;

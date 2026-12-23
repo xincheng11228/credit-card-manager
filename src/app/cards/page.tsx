@@ -33,9 +33,14 @@ export default function CardsPage() {
             共 {cards.length} 张卡片，其中 {activeCount} 张在用。
           </p>
         </div>
-        <Link href="/cards/new" className="btn-primary">
-          + 添加卡片
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/import" className="btn-secondary">
+            导入账单
+          </Link>
+          <Link href="/cards/new" className="btn-primary">
+            + 添加卡片
+          </Link>
+        </div>
       </div>
 
       {cards.length === 0 ? (
