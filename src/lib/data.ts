@@ -309,6 +309,7 @@ export function getAppSettings(): AppSettings {
               smtp_pass AS smtpPass,
               mail_to AS mailTo,
               bark_key AS barkKey,
+              deepseek_api_key AS deepseekApiKey,
               reminder_days AS reminderDays,
               enabled
        FROM app_settings
@@ -325,10 +326,25 @@ export function getAppSettings(): AppSettings {
       smtpPass: null,
       mailTo: null,
       barkKey: null,
+      deepseekApiKey: null,
       reminderDays: "3,1",
       enabled: 0,
     }
   );
+}
+
+export function getDeepseekApiKey(): string | null {
+  const row = getDb()
+    .prepare(
+      `SELECT deepseek_api_key AS deepseekApiKey
+       FROM app_settings
+       WHERE id = 1`,
+    )
+    .get() as unknown as { deepseekApiKey: string | null } | undefined;
+  const saved = row?.deepseekApiKey?.trim();
+  if (saved) return saved;
+  const fromEnv = process.env.DEEPSEEK_API_KEY?.trim();
+  return fromEnv || null;
 }
 
 export function listReminderLog(limit = 10): ReminderLogEntry[] {

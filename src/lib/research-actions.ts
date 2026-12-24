@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync } from "node:fs";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
-import { getResearchState } from "./data";
+import { getDeepseekApiKey, getResearchState } from "./data";
 import { getDb } from "./db";
 import type { StartResearchResult } from "./types";
 
@@ -31,6 +31,13 @@ export async function startResearchNow(): Promise<StartResearchResult> {
   const current = getResearchState();
   if (current.status === "running") {
     return { ok: false, error: "正在搜索中，请稍候完成", state: current };
+  }
+  if (!getDeepseekApiKey()) {
+    return {
+      ok: false,
+      error: "请先在「设置」页填写 DeepSeek API Key",
+      state: current,
+    };
   }
 
   const startedAt = localDateTime();

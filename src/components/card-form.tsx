@@ -40,6 +40,12 @@ export function CardForm({
   const [waiverPeriod, setWaiverPeriod] = useState<WaiverPeriod>(
     card?.waiverPeriod ?? "calendar",
   );
+  const [hasBillingDay, setHasBillingDay] = useState(
+    card ? card.billingDay != null : true,
+  );
+  const [hasDueDay, setHasDueDay] = useState(
+    card ? card.dueDay != null : true,
+  );
 
   const formRef = useRef<HTMLFormElement>(null);
   const [generating, setGenerating] = useState(false);
@@ -229,9 +235,25 @@ export function CardForm({
           </div>
 
           <div>
-            <label htmlFor="billingDay" className="field-label">
-              账单日（每月）
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <label
+                htmlFor="billingDay"
+                className="text-sm font-medium text-zinc-700"
+              >
+                账单日（每月）
+              </label>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-zinc-500">
+                <input
+                  type="checkbox"
+                  checked={hasBillingDay}
+                  onChange={(event) =>
+                    setHasBillingDay(event.target.checked)
+                  }
+                  className="h-3.5 w-3.5 accent-emerald-600"
+                />
+                填写账单日
+              </label>
+            </div>
             <input
               id="billingDay"
               name="billingDay"
@@ -239,16 +261,33 @@ export function CardForm({
               min="1"
               max="31"
               step="1"
+              disabled={!hasBillingDay}
+              required={hasBillingDay}
               defaultValue={card?.billingDay ?? ""}
-              placeholder="如：5"
-              className="field-input"
+              placeholder={hasBillingDay ? "如：5" : "不需要填写"}
+              className="field-input disabled:bg-zinc-100 disabled:text-zinc-400"
             />
+            <p className="field-hint">不需要可取消勾选。</p>
           </div>
 
           <div>
-            <label htmlFor="dueDay" className="field-label">
-              还款日（每月）
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <label
+                htmlFor="dueDay"
+                className="text-sm font-medium text-zinc-700"
+              >
+                还款日（每月）
+              </label>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-zinc-500">
+                <input
+                  type="checkbox"
+                  checked={hasDueDay}
+                  onChange={(event) => setHasDueDay(event.target.checked)}
+                  className="h-3.5 w-3.5 accent-emerald-600"
+                />
+                填写还款日
+              </label>
+            </div>
             <input
               id="dueDay"
               name="dueDay"
@@ -256,10 +295,16 @@ export function CardForm({
               min="1"
               max="31"
               step="1"
+              disabled={!hasDueDay}
+              required={hasDueDay}
               defaultValue={card?.dueDay ?? ""}
-              placeholder="如：23"
-              className="field-input"
+              placeholder={hasDueDay ? "如：23" : "不需要提醒"}
+              className="field-input disabled:bg-zinc-100 disabled:text-zinc-400"
             />
+            <p className="field-hint">
+              填写后会在到期前按设置的提前天数发邮件提醒（默认提前 3
+              天和 1 天）；不需要还款提醒可取消勾选。
+            </p>
           </div>
         </div>
       </section>

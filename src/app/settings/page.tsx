@@ -23,6 +23,7 @@ export default async function SettingsPage({
   const params = await searchParams;
   const settings = getAppSettings();
   const reminderLog = listReminderLog(10);
+  const envKeyConfigured = Boolean(process.env.DEEPSEEK_API_KEY?.trim());
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -113,6 +114,69 @@ export default async function SettingsPage({
                 的卡片会跳过。
               </p>
             </div>
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-header">
+            <div>
+              <h2 className="panel-title">优惠雷达 API</h2>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                用于「优惠雷达」搜索优惠，以及「生成卡面」搜索卡面
+              </p>
+            </div>
+          </div>
+          <div className="panel-body space-y-4">
+            <div>
+              <label htmlFor="deepseekApiKey" className="field-label">
+                DeepSeek API Key
+              </label>
+              <input
+                id="deepseekApiKey"
+                name="deepseekApiKey"
+                type="password"
+                defaultValue=""
+                placeholder={
+                  settings.deepseekApiKey
+                    ? "已保存，留空保持不变"
+                    : "粘贴你自己的 DeepSeek API Key（sk-...）"
+                }
+                autoComplete="new-password"
+                className="field-input"
+              />
+              <p className="field-hint">
+                在{" "}
+                <a
+                  href="https://platform.deepseek.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-600 hover:underline"
+                >
+                  platform.deepseek.com
+                </a>{" "}
+                申请自己的 API Key。Key 只保存在本机数据库中；朋友试用时填写自己的 Key
+                即可。
+              </p>
+              <p className="field-hint">
+                {settings.deepseekApiKey
+                  ? "当前已保存自定义 Key，优惠雷达和生成卡面会优先使用它。"
+                  : envKeyConfigured
+                    ? "当前使用项目 .env.local 中的 Key；填写并保存后会优先使用这里保存的 Key。"
+                    : "当前未配置 Key，请填写并保存，否则优惠雷达和生成卡面无法运行。"}
+              </p>
+            </div>
+
+            {settings.deepseekApiKey && (
+              <label className="flex items-center gap-2 text-xs text-zinc-500">
+                <input
+                  type="checkbox"
+                  name="clearDeepseekApiKey"
+                  value="1"
+                  className="h-4 w-4 accent-rose-500"
+                />
+                清除已保存的 API Key
+              </label>
+            )}
           </div>
         </section>
 

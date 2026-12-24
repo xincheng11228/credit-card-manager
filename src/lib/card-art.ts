@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { getDeepseekApiKey } from "./data";
 import type { CardArtCandidate } from "./types";
 
 const DEEPSEEK_BASE = "https://api.deepseek.com";
@@ -68,9 +69,9 @@ async function deepseekPost<T>(
   body: unknown,
   timeoutMs: number,
 ): Promise<T> {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
+  const apiKey = getDeepseekApiKey();
   if (!apiKey) {
-    throw new Error("未配置 DEEPSEEK_API_KEY");
+    throw new Error("未配置 DeepSeek API Key，请在「设置」页填写");
   }
   const response = await fetch(`${DEEPSEEK_BASE}${pathname}`, {
     method: "POST",

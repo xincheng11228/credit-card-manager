@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { findCardArtCandidates } from "@/lib/card-art";
+import { getDeepseekApiKey } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -21,9 +22,12 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    if (!process.env.DEEPSEEK_API_KEY) {
+    if (!getDeepseekApiKey()) {
       return NextResponse.json(
-        { ok: false, error: "未配置 DEEPSEEK_API_KEY，无法搜索卡面" },
+        {
+          ok: false,
+          error: "未配置 DeepSeek API Key，请先在「设置」页填写",
+        },
         { status: 500 },
       );
     }

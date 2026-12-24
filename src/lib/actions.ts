@@ -648,6 +648,12 @@ export async function saveSettings(formData: FormData) {
     text(formData, "clearBarkKey") === "1"
       ? null
       : (optionalText(formData, "barkKey") ?? current.barkKey);
+  const deepseekKeyInput =
+    optionalText(formData, "deepseekApiKey")?.replace(/\s+/g, "") ?? null;
+  const deepseekApiKey =
+    text(formData, "clearDeepseekApiKey") === "1"
+      ? null
+      : (deepseekKeyInput ?? current.deepseekApiKey);
   const reminderDaysRaw = text(formData, "reminderDays") || "3,1";
   const enabled = text(formData, "enabled") === "1" ? 1 : 0;
 
@@ -665,6 +671,9 @@ export async function saveSettings(formData: FormData) {
   }
   if (mailTo && !isEmail(mailTo)) {
     failSettings("收件邮箱格式不正确");
+  }
+  if (deepseekKeyInput && deepseekKeyInput.length > 300) {
+    failSettings("DeepSeek API Key 格式不正确");
   }
 
   const days = [
@@ -695,7 +704,7 @@ export async function saveSettings(formData: FormData) {
       `UPDATE app_settings SET
          smtp_host = ?, smtp_port = ?, smtp_secure = ?,
          smtp_user = ?, smtp_pass = ?, mail_to = ?, bark_key = ?,
-         reminder_days = ?, enabled = ?,
+         deepseek_api_key = ?, reminder_days = ?, enabled = ?,
          updated_at = datetime('now', 'localtime')
        WHERE id = 1`,
     )
@@ -707,6 +716,7 @@ export async function saveSettings(formData: FormData) {
       smtpPass,
       mailTo,
       barkKey,
+      deepseekApiKey,
       days.join(","),
       enabled,
     );

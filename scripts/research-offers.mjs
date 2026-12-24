@@ -4,7 +4,7 @@
  *
  * 运行方式：npm run research:offers
  * 依赖：Node.js 24+（内置 fetch / node:sqlite）
- * Key：项目根目录 .env.local 中的 DEEPSEEK_API_KEY
+ * Key：优先使用应用「设置」页保存的 API Key，其次使用项目根目录 .env.local 中的 DEEPSEEK_API_KEY
  */
 
 import crypto from "node:crypto";
@@ -71,12 +71,7 @@ function loadEnv() {
 
 loadEnv();
 
-const apiKey = process.env.DEEPSEEK_API_KEY;
 const MODEL = process.env.DEEPSEEK_MODEL || "deepseek-flash";
-if (!apiKey) {
-  console.error("缺少 DEEPSEEK_API_KEY，请检查项目根目录的 .env.local");
-  process.exit(1);
-}
 
 fs.mkdirSync(dataDir, { recursive: true });
 
@@ -116,6 +111,44 @@ CREATE TABLE IF NOT EXISTS research_state (
 
 INSERT OR IGNORE INTO research_state (id, status) VALUES (1, 'idle');
 `);
+
+function readSavedApiKey() {
+  try {
+    const columns = db.prepare("PRAGMA table_info(app_settings)").all();
+    if (!columns.some((column) => column.name === "deepseek_api_key")) {
+      return null;
+    }
+    const row = db
+      .prepare(
+        "SELECT deepseek_api_key AS apiKey FROM app_settings WHERE id = 1",
+      )
+      .get();
+    return typeof row?.apiKey === "string" && row.apiKey.trim()
+      ? row.apiKey.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+const apiKey = readSavedApiKey() || process.env.DEEPSEEK_API_KEY;
+if (!apiKey) {
+  const message = "未配置 DeepSeek API Key，请在应用「设置」页填写";
+  try {
+    setResearchState({
+      status: "error",
+      last_finished_at: localDateTime(),
+      last_error: message,
+    });
+  } catch {
+    // ignore state update errors
+  }
+  console.error(
+    "缺少 DeepSeek API Key，请在应用「设置」页填写，或在项目根目录 .env.local 配置 DEEPSEEK_API_KEY",
+  );
+  db.close();
+  process.exit(1);
+}
 
 function pad(value) {
   return String(value).padStart(2, "0");

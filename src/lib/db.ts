@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS app_settings (
   smtp_pass TEXT,
   mail_to TEXT,
   bark_key TEXT,
+  deepseek_api_key TEXT,
   reminder_days TEXT NOT NULL DEFAULT '3,1',
   enabled INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
@@ -142,10 +143,20 @@ function ensureTransactionImportColumns(db: DatabaseSync) {
   );
 }
 
+function ensureSettingsColumns(db: DatabaseSync) {
+  const columns = db
+    .prepare("PRAGMA table_info(app_settings)")
+    .all() as unknown as { name: string }[];
+  if (!columns.some((column) => column.name === "deepseek_api_key")) {
+    db.exec("ALTER TABLE app_settings ADD COLUMN deepseek_api_key TEXT");
+  }
+}
+
 function ensureSchema(db: DatabaseSync) {
   db.exec(SCHEMA);
   ensureCardImageColumn(db);
   ensureTransactionImportColumns(db);
+  ensureSettingsColumns(db);
 }
 
 // Reset on module reload (dev HMR) so schema changes are applied to the

@@ -170,6 +170,7 @@ export type AppSettings = {
   smtpPass: string | null;
   mailTo: string | null;
   barkKey: string | null;
+  deepseekApiKey: string | null;
   reminderDays: string;
   enabled: number;
 };
