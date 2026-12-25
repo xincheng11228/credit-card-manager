@@ -23,6 +23,7 @@ import {
   yuan,
 } from "@/lib/finance";
 import { cssBackgroundImage } from "@/lib/image";
+import { cardFallbackBackground } from "@/lib/card-style";
 
 export const dynamic = "force-dynamic";
 
@@ -106,19 +107,19 @@ export default async function CardDetailPage({
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }
-            : undefined
+            : {
+                backgroundImage: cardFallbackBackground(card),
+              }
         }
       >
         {card.imagePath ? (
           <>
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/95 via-zinc-950/80 to-zinc-950/25" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-zinc-950/20" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/75 via-zinc-950/40 to-zinc-950/5" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent" />
           </>
-        ) : (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950" />
-        )}
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl" />
-        <div className="relative flex flex-wrap items-start justify-between gap-6">
+        ) : null}
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-6 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
               <span>{card.bank}</span>

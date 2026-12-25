@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import {
   BANKS,
   NETWORKS,
@@ -16,6 +17,7 @@ import type {
   WaiverType,
 } from "@/lib/types";
 import { cssBackgroundImage } from "@/lib/image";
+import { cardFallbackBackground } from "@/lib/card-style";
 
 type CardFormProps = {
   action: (
@@ -56,14 +58,63 @@ export function CardForm({
   );
   const [diyOpen, setDiyOpen] = useState(false);
   const [externalImageUrl, setExternalImageUrl] = useState("");
+  const [uploadedPreview, setUploadedPreview] = useState<string | null>(
+    null,
+  );
+  const uploadedPreviewRef = useRef<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [removeImage, setRemoveImage] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (uploadedPreviewRef.current) {
+        URL.revokeObjectURL(uploadedPreviewRef.current);
+      }
+    };
+  }, []);
+
+  const clearUploadedPreview = () => {
+    if (uploadedPreviewRef.current) {
+      URL.revokeObjectURL(uploadedPreviewRef.current);
+      uploadedPreviewRef.current = null;
+    }
+    setUploadedPreview(null);
+  };
+
+  const clearUploadedFile = () => {
+    clearUploadedPreview();
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    clearUploadedPreview();
+    if (!file || !file.type.startsWith("image/")) return;
+    const objectUrl = URL.createObjectURL(file);
+    uploadedPreviewRef.current = objectUrl;
+    setUploadedPreview(objectUrl);
+    setSelectedCandidate(null);
+    setExternalImageUrl("");
+    setRemoveImage(false);
+  };
 
   const needsAmount = waiverType === "amount" || waiverType === "both";
   const needsCount = waiverType === "count" || waiverType === "both";
   const previewPath =
+    uploadedPreview ??
     selectedCandidate ??
     (externalImageUrl.trim() || null) ??
-    card?.imagePath ??
+    (removeImage ? null : card?.imagePath) ??
     null;
+  const previewLabel = uploadedPreview
+    ? "新上传图片预览，点击保存后生效"
+    : selectedCandidate
+      ? "候选卡面预览，点击保存后生效"
+      : externalImageUrl.trim()
+        ? "网络图片预览，点击保存后生效"
+        : card?.imagePath && !removeImage
+          ? "当前已保存的卡面"
+          : null;
 
   const handleGenerate = async () => {
     const form = formRef.current;
@@ -435,21 +486,67 @@ export function CardForm({
         <div className="panel-header">
           <h2 className="panel-title">卡片图片</h2>
           <p className="text-xs text-zinc-500">
-            用于卡片详情页背景，叠加渐变显示
+            选择图片后即时预览，保存修改后生效
           </p>
         </div>
         <div className="panel-body space-y-4">
-          {previewPath && (
+          <div>
             <div
-              className="h-28 w-44 rounded-xl border border-zinc-200 bg-zinc-100 bg-cover bg-center"
-              style={{ backgroundImage: cssBackgroundImage(previewPath) }}
-            />
-          )}
+              className="relative aspect-[1.586/1] w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-sm"
+              style={
+                previewPath
+                  ? {
+                      backgroundImage: cssBackgroundImage(previewPath),
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }
+                  : {
+                      backgroundImage: cardFallbackBackground({
+                        id: card?.id ?? 0,
+                        bank: card?.bank ?? "发卡银行",
+                        name: card?.name ?? "卡片名称",
+                      }),
+                    }
+              }
+            >
+              {previewPath ? (
+                <>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/65 via-zinc-950/20 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-zinc-950/10 to-transparent" />
+                </>
+              ) : null}
+              <div className="relative flex h-full flex-col justify-between p-4 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">
+                <div className="min-w-0">
+                  <p className="truncate text-xs text-white/75">
+                    {card?.bank ?? "发卡银行"}
+                  </p>
+                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight">
+                    {card?.name ?? "卡片名称"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-sm tracking-[0.3em] text-white/85">
+                    •••• {card?.last4 ?? "----"}
+                  </p>
+                  {!previewPath && (
+                    <p className="mt-2 text-xs text-white/70">
+                      上传或选择图片后在这里预览
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-zinc-500">
+              {previewLabel ?? "卡面预览"}
+            </p>
+          </div>
           <input
+            ref={fileInputRef}
             id="cardImage"
             name="cardImage"
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif"
+            onChange={handleImageChange}
             className="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-zinc-800"
           />
           <p className="text-xs text-zinc-500">
@@ -461,6 +558,8 @@ export function CardForm({
                 type="checkbox"
                 name="removeImage"
                 value="1"
+                checked={removeImage}
+                onChange={(event) => setRemoveImage(event.target.checked)}
                 className="h-4 w-4 accent-rose-500"
               />
               移除当前图片
@@ -504,8 +603,10 @@ export function CardForm({
                       key={candidate.path}
                       type="button"
                       onClick={() => {
+                        clearUploadedFile();
                         setSelectedCandidate(candidate.path);
                         setExternalImageUrl("");
+                        setRemoveImage(false);
                       }}
                       className={`overflow-hidden rounded-xl border bg-white text-left transition ${
                         selectedCandidate === candidate.path
@@ -550,7 +651,7 @@ export function CardForm({
               <div>
                 <p className="text-sm font-medium text-zinc-800">DIY 卡面</p>
                 <p className="mt-0.5 text-xs leading-5 text-zinc-500">
-                  用 AirCard 官方离线工具裁剪构图，或打开素材库挑图；也可以直接粘贴网络图片链接。
+                  用 AirCard 官方离线工具裁剪构图，或打开 AirCards 社区图库挑图；也可以直接粘贴网络图片链接。
                 </p>
               </div>
               <button
@@ -580,16 +681,16 @@ export function CardForm({
                   用 AirCard 工具裁剪
                 </a>
                 <a
-                  href="https://cards.no2.ac/"
+                  href="https://aircards.org/zh-CN/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-secondary btn-sm"
                 >
-                  打开 AirCard 素材库
+                  打开 AirCards 社区图库
                 </a>
               </div>
               <p className="text-xs leading-5 text-zinc-500">
-                AirCard 工具是纯本地页面，导出 1536×969 PNG；下载后回到这里用上方文件选择上传即可。素材库只以链接方式打开，不在本应用内抓取或缓存；图片版权归原权利人，请仅作个人使用。
+                AirCard 工具是纯本地页面，导出 1536×969 PNG；下载后回到这里用上方文件选择上传即可。AirCards 图库由社区独立维护（与 AirCard 项目无官方关联），只以链接方式打开，不在本应用内抓取或缓存；图片版权归原权利人，请仅作个人使用。
               </p>
               <div>
                 <label htmlFor="externalImageUrl" className="field-label">
@@ -604,8 +705,12 @@ export function CardForm({
                     value={externalImageUrl}
                     onChange={(event) => {
                       const value = event.target.value;
+                      if (value.trim()) {
+                        clearUploadedFile();
+                        setSelectedCandidate(null);
+                        setRemoveImage(false);
+                      }
                       setExternalImageUrl(value);
-                      if (value.trim()) setSelectedCandidate(null);
                     }}
                     placeholder="https://example.com/card.png"
                     className="field-input min-w-0 flex-1"

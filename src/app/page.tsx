@@ -16,6 +16,7 @@ import {
   yuan,
 } from "@/lib/finance";
 import { cssBackgroundImage } from "@/lib/image";
+import { cardFallbackBackground } from "@/lib/card-style";
 import type { CardSummary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -313,19 +314,8 @@ function Stat({
   );
 }
 
-const CARD_THEMES: Record<string, string> = {
-  银联: "from-zinc-900 via-zinc-800 to-emerald-950",
-  Visa: "from-slate-900 via-blue-950 to-blue-800",
-  Mastercard: "from-zinc-900 via-red-950 to-orange-900",
-  美国运通: "from-indigo-950 via-slate-900 to-sky-900",
-  JCB: "from-zinc-900 via-emerald-950 to-teal-900",
-  大来: "from-zinc-900 via-amber-950 to-amber-900",
-  其他: "from-zinc-900 via-zinc-800 to-zinc-950",
-};
-
 function HomeCardTile({ card }: { card: CardSummary }) {
   const inactive = card.isActive === 0;
-  const theme = CARD_THEMES[card.network] ?? CARD_THEMES["其他"];
 
   return (
     <Link
@@ -340,22 +330,20 @@ function HomeCardTile({ card }: { card: CardSummary }) {
               backgroundSize: "cover",
               backgroundPosition: "center",
             }
-          : undefined
+          : {
+              backgroundImage: cardFallbackBackground(card),
+            }
       }
     >
       {card.imagePath ? (
         <>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/55 to-zinc-950/10" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-zinc-950/15" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/65 via-zinc-950/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-zinc-950/10 to-transparent" />
         </>
-      ) : (
-        <div
-          className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${theme}`}
-        />
-      )}
+      ) : null}
       <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
 
-      <div className="relative flex h-full flex-col justify-between p-4 text-white sm:p-5">
+      <div className="relative flex h-full flex-col justify-between p-4 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.5)] sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs text-white/70">{card.bank}</p>
