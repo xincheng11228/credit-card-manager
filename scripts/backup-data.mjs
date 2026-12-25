@@ -40,6 +40,14 @@ function sqlString(value) {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
+async function chmodSafe(target, mode) {
+  try {
+    await fsp.chmod(target, mode);
+  } catch {
+    // Windows 等平台可能不支持部分权限位，忽略即可
+  }
+}
+
 async function main() {
   if (!fs.existsSync(dbPath)) {
     log("没有找到数据库，跳过备份");
@@ -48,7 +56,7 @@ async function main() {
 
   const targetDir = path.join(backupRoot, `backup-${timestamp()}`);
   await fsp.mkdir(targetDir, { recursive: true, mode: 0o700 });
-  await fsp.chmod(targetDir, 0o700);
+  await chmodSafe(targetDir, 0o700);
 
   // 一致性快照（包含 WAL 中已提交的数据）
   const snapshotPath = path.join(targetDir, "credit-cards.db");
@@ -59,7 +67,7 @@ async function main() {
   } finally {
     db.close();
   }
-  await fsp.chmod(snapshotPath, 0o600);
+  await chmodSafe(snapshotPath, 0o600);
 
   const snapshot = new DatabaseSync(snapshotPath);
   const counts = {};
@@ -81,7 +89,7 @@ async function main() {
       const stat = await fsp.stat(source);
       if (!stat.isFile()) continue;
       await fsp.copyFile(source, path.join(destUploads, file));
-      await fsp.chmod(path.join(destUploads, file), 0o600);
+      await chmodSafe(path.join(destUploads, file), 0o600);
       uploadFiles.push(file);
     }
   }
@@ -89,7 +97,7 @@ async function main() {
   let envCopied = false;
   if (fs.existsSync(envPath)) {
     await fsp.copyFile(envPath, path.join(targetDir, ".env.local"));
-    await fsp.chmod(path.join(targetDir, ".env.local"), 0o600);
+    await chmodSafe(path.join(targetDir, ".env.local"), 0o600);
     envCopied = true;
   }
 

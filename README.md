@@ -10,29 +10,33 @@
 
 **http://localhost:3000**
 
+支持 **macOS 和 Windows**（需要 Node.js 24 或更高版本）。
+
 步骤：
 
-1. **安装 Node.js 24 或更高版本**：打开 https://nodejs.org ，下载 LTS 安装包并安装（一路下一步即可）。装完后重新打开终端。
+1. **安装 Node.js 24 或更高版本**：打开 https://nodejs.org ，下载 LTS 安装包并安装（一路下一步即可）。装完后如果终端/黑窗口已经开着，重新打开一次。
 2. **下载代码**：在本仓库页面点击绿色 **Code** 按钮 → **Download ZIP**，下载后解压到任意文件夹；也可以用 Git 克隆：
    ```bash
    git clone https://github.com/xincheng11228/credit-card-manager.git
    ```
-3. **打开终端**：
-   - macOS：启动台搜索「终端」并打开
-   - Windows：开始菜单搜索「PowerShell」或「命令提示符」并打开
-4. **进入项目文件夹**：先输入 `cd `（cd 后面有一个空格），然后把解压出来的项目文件夹拖进终端窗口，按回车。
-5. **安装依赖**（只需第一次执行）：
-   ```bash
-   npm install
-   ```
-6. **启动程序**：
-   ```bash
-   npm run dev
-   ```
-   看到 `Ready` 字样后，保持终端窗口不要关闭。
-7. **打开页面**：在**运行程序的这台电脑**的浏览器地址栏输入 http://localhost:3000 并回车，就可以看到「信用卡管家」首页。
-8. **首次配置**：想让「优惠雷达」和「生成卡面」工作，进入页面顶部「设置 → 优惠雷达 API」，填自己的 DeepSeek API Key（在 https://platform.deepseek.com 申请）。不填写也可以使用卡片管理、记账、账单导入等基础功能。
-9. 用完想关闭时，在终端窗口按 `Ctrl + C`；下次使用从第 3 步开始，运行 `npm run dev` 即可（不需要再次 `npm install`）。
+3. **双击一键启动**（在解压出来的项目文件夹里）：
+   - macOS：双击 `start-mac.command`
+     - 如果提示「无法验证开发者」或打不开，右键 `start-mac.command` → 选择「打开」→ 再点「打开」
+   - Windows：双击 `start-windows.bat`
+     - 如果弹出 SmartScreen 提示，点「更多信息」→「仍要运行」
+   - 首次启动会自动安装依赖（需要联网，可能等待 1-3 分钟），完成后会自动在浏览器打开 http://localhost:3000
+4. **以后每次使用**：再次双击同一个启动文件即可；如果服务已经在运行，会直接打开浏览器页面。
+5. **首次配置**：想让「优惠雷达」和「生成卡面」工作，进入页面顶部「设置 → 优惠雷达 API」，填自己的 DeepSeek API Key（在 https://platform.deepseek.com 申请）。不填写也可以使用卡片管理、记账、账单导入等基础功能。
+6. **关闭**：重启电脑即可；或者打开「活动监视器」（macOS）/「任务管理器」（Windows）结束名为 `node` 的进程。
+
+如果双击无法启动（或者使用 Linux / 想手动运行），可以在终端/命令行进入项目文件夹后执行：
+
+```bash
+npm install
+npm run dev
+```
+
+然后打开 http://localhost:3000，按 `Ctrl + C` 停止。
 
 > 提示：http://localhost:3000 只在本机可访问，别人打不开这个地址，朋友也需要在自己电脑上按上面步骤运行。你的数据只保存在自己电脑的 `data/` 目录里。
 
@@ -76,9 +80,13 @@ npm run dev
 
 ## 启动与使用
 
-- 运行 `npm run dev` 后，可以把 http://localhost:3000 加入浏览器书签，下次启动服务后直接打开
-- macOS 可选：使用 `scripts/start-app.sh`（端口未启动时会在后台启动服务并先备份一次数据，然后打开浏览器）；也可以自行用 Automator 或快捷指令把它包装成双击图标
-- 想要常驻后台可自行使用 `nohup`、pm2 等方式；下面「优惠雷达」「还款提醒」提供了 macOS launchd 的定时配置示例，其他系统可用 cron 定时运行对应脚本
+- 推荐直接双击启动文件：macOS 用 `start-mac.command`，Windows 用 `start-windows.bat`
+  - 启动脚本会自动检查 Node 版本、首次自动执行 `npm install`、启动前备份本地数据、后台启动服务并打开浏览器
+  - 端口 3000 已在运行时会直接打开页面，不会重复启动服务
+- 手动方式：在项目目录运行 `npm run dev`，打开 http://localhost:3000
+- macOS 也可使用 `scripts/start-app.sh`，或用 Automator / 快捷指令把它包装成桌面双击图标
+- 运行后可以把 http://localhost:3000 加入浏览器书签
+- 跨平台说明：核心网页功能基于 Next.js + Node.js 内置 SQLite，macOS / Windows 都可用；自动定时任务（优惠雷达、还款提醒）的示例配置使用 macOS launchd，Windows 可手动运行 `npm run research:offers` / `npm run reminders:send`，或用 Windows 任务计划程序定时执行
 - 停止服务：结束对应的 Node 进程即可
 
 ## 数据与安全
@@ -98,8 +106,8 @@ npm run dev
   - 包含 `credit-cards.db`（SQLite 一致性快照）、`uploads/cards/`（卡面图片）、`.env.local`、`manifest.json`
   - 自动保留最近 30 份
 - 自动备份：
-  - 使用 `scripts/start-app.sh` 启动前会先备份一次
-  - 每天 12:30 可由 LaunchAgent 备份一次（示例 `scripts/launchd-backup.plist.example`）
+  - 使用双击启动文件或 `scripts/start-app.sh` 启动前会先备份一次
+  - 每天 12:30 可由 LaunchAgent 备份一次（示例 `scripts/launchd-backup.plist.example`，macOS）
 - 备份包含个人数据与密钥，目录权限 700 / 文件权限 600；请勿上传到公开仓库或公开网盘
 - 恢复：把 `credit-cards.db` 放回项目 `data/`，`uploads/cards/` 放回 `public/uploads/cards/`，`.env.local` 放回项目根目录，然后重启服务
 
