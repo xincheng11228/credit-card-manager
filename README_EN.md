@@ -1,13 +1,9 @@
-![Credit Card Manager](docs/images/banner.png)
+![Credit Card Manager](docs/images/banner.webp)
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 <p align="center">
-  <img src="docs/images/platform.svg" alt="Launch: macOS · Windows">
-  <img src="docs/images/node.svg" alt="Node.js: 24+">
-  <img src="docs/images/next.svg" alt="Next.js: 16">
-  <img src="docs/images/ts.svg" alt="Language: TypeScript">
-  <img src="docs/images/db.svg" alt="SQLite: Local">
+  <img src="docs/images/badges.svg" alt="macOS · Windows | Node.js 24+ | Next.js 16 | TypeScript | SQLite">
 </p>
 
 # Credit Card Manager
@@ -81,11 +77,11 @@ When [reporting an issue](https://github.com/xincheng11228/credit-card-manager/i
 
 The six panels show the card gallery, AI Offer Radar, statement matching, payment reminders, spending goals, and the card artwork editor. Screenshots use fictional data and show the Chinese interface.
 
-![Six features of Credit Card Manager](docs/images/features.png)
+![Six features of Credit Card Manager](docs/images/features.webp)
 
 ## Dashboard
 
-![Dashboard with balances, cards, offers, upcoming payments, and recent transactions](docs/images/preview.png)
+![Dashboard with balances, cards, offers, upcoming payments, and recent transactions](docs/images/preview.webp)
 
 ## Privacy
 
@@ -208,7 +204,7 @@ The credential is saved in the local database. To stop, select 清除已保存�
 
 The test message only confirms setup. A real reminder includes the bank, card name, countdown, due date, credit used and last four digits if supplied. **Credit used comes from local records. Check your bank statement for the amount due.**
 
-![Redacted illustration based on a received reminder](docs/images/reminder.png)
+![Redacted illustration based on a received reminder](docs/images/reminder.webp)
 
 *Recipient, card details, date and amount are hidden. Layout varies by mail client.*
 

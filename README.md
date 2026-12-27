@@ -1,13 +1,9 @@
-![信用卡管家横幅](docs/images/banner.png)
+![信用卡管家横幅](docs/images/banner.webp)
 
 <p align="center"><strong>简体中文</strong> · <a href="README_EN.md">English</a></p>
 
 <p align="center">
-  <img src="docs/images/platform.svg" alt="Launch: macOS · Windows">
-  <img src="docs/images/node.svg" alt="Node.js: 24+">
-  <img src="docs/images/next.svg" alt="Next.js: 16">
-  <img src="docs/images/ts.svg" alt="Language: TypeScript">
-  <img src="docs/images/db.svg" alt="SQLite: Local">
+  <img src="docs/images/badges.svg" alt="macOS · Windows | Node.js 24+ | Next.js 16 | TypeScript | SQLite">
 </p>
 
 # 信用卡管家
@@ -79,11 +75,11 @@
 
 ## 六大功能
 
-![信用卡墙、AI 优惠雷达、账单导入与匹配、还款提醒、消费进度统计和 DIY 卡面](docs/images/features.png)
+![信用卡墙、AI 优惠雷达、账单导入与匹配、还款提醒、消费进度统计和 DIY 卡面](docs/images/features.webp)
 
 ## 首页全景
 
-![从额度总览到最近记录的完整演示首页](docs/images/preview.png)
+![从额度总览到最近记录的完整演示首页](docs/images/preview.webp)
 
 ## 隐私与联网
 
@@ -210,7 +206,7 @@
 
 测试邮件只确认配置。正式提醒的主题会显示银行、卡名和倒计时，正文列出还款日、已用额度和已填写的尾号。**已用额度来自本机记录，实际应还金额请核对银行账单。**
 
-![根据实际邮件制作的脱敏示意图，收件地址、卡片信息、日期和金额已遮挡](docs/images/reminder.png)
+![根据实际邮件制作的脱敏示意图，收件地址、卡片信息、日期和金额已遮挡](docs/images/reminder.webp)
 
 *根据实收邮件制作的脱敏示意图。不同邮箱的排版可能略有不同。*
 
